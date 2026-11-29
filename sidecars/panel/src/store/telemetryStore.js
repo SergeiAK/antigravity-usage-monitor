@@ -816,6 +816,9 @@ export function isEquivalentTelemetry(prev, next) {
   ) {
     return false;
   }
+  if (Boolean(pSet?.showQuotaPaceMarker) !== Boolean(nSet?.showQuotaPaceMarker)) {
+    return false;
+  }
   if (
     normalizeClientExperimentalQuotaReservation(pSet?.experimentalQuotaReservation) !==
     normalizeClientExperimentalQuotaReservation(nSet?.experimentalQuotaReservation)
@@ -2299,6 +2302,9 @@ export async function saveSettingsPatch(patch) {
   }
   if (Object.prototype.hasOwnProperty.call(safePatch, 'quotaDisplayMode')) {
     safePatch.quotaDisplayMode = normalizeClientQuotaDisplayMode(safePatch.quotaDisplayMode);
+  }
+  if (Object.prototype.hasOwnProperty.call(safePatch, 'showQuotaPaceMarker')) {
+    safePatch.showQuotaPaceMarker = Boolean(safePatch.showQuotaPaceMarker);
   }
   if (Object.prototype.hasOwnProperty.call(safePatch, 'experimentalQuotaReservation')) {
     safePatch.experimentalQuotaReservation = normalizeClientExperimentalQuotaReservation(

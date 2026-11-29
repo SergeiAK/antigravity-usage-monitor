@@ -366,6 +366,7 @@ const PORTABLE_SETTING_DESCRIPTORS = Object.freeze([
     },
   },
   normField('quotaDisplayMode', normalizeQuotaDisplayMode),
+  boolField('showQuotaPaceMarker', false),
   boolField('showStepTurnRail', false),
   boolField('showStepAgentBadge', true),
   boolField('showStepSpeedColor', false),

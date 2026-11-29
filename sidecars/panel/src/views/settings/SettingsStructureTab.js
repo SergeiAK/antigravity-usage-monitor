@@ -447,6 +447,7 @@ export const SettingsStructureTab = defineComponent({
     let draftOverviewMetricTextMode = DEFAULT_CLIENT_OVERVIEW_METRIC_TEXT_MODE;
     let draftOverviewMetrics = [...DEFAULT_CLIENT_OVERVIEW_METRICS];
     let draftQuotaDisplayMode = DEFAULT_CLIENT_QUOTA_DISPLAY_MODE;
+    let draftShowQuotaPaceMarker = false;
     let draftShowStepTurnRail = false;
     let draftShowStepAgentBadge = true;
     let draftShowStepSpeedColor = false;
@@ -526,6 +527,7 @@ export const SettingsStructureTab = defineComponent({
           overviewMetricStyle: overviewStyle,
           overviewMetrics: draftOverviewMetrics,
           quotaDisplayMode: draftQuotaDisplayMode,
+          showQuotaPaceMarker: draftShowQuotaPaceMarker,
           showStepTurnRail: draftShowStepTurnRail,
           showStepAgentBadge: draftShowStepAgentBadge,
           showStepSpeedColor: draftShowStepSpeedColor,
@@ -2039,6 +2041,10 @@ export const SettingsStructureTab = defineComponent({
       className: 'form-label',
       text: t('settings.str.quotaDisplayModeLabel'),
     });
+    const quotaPaceMarkerLabelEl = h('span', {
+      className: 'form-label',
+      text: t('settings.str.quotaPaceMarkerToggle'),
+    });
 
     const overviewMetricRowsSwitch = SegmentedControl({
       ariaLabel: t('settings.str.metricHeightLabel'),
@@ -2104,6 +2110,23 @@ export const SettingsStructureTab = defineComponent({
       },
     });
 
+    const quotaPaceMarkerToggle = ToggleSwitch({
+      ariaLabelKey: 'settings.str.quotaPaceMarkerToggle',
+      preset: 'visibility',
+      modelValue: 'hide',
+      onUpdateModelValue: (val) => {
+        closeCanvasMenu();
+        const next = val !== 'hide';
+        if (next === draftShowQuotaPaceMarker) return;
+        draftShowQuotaPaceMarker = next;
+        syncOverviewSectionMeta();
+        refreshHoverPreview();
+        props.onLayoutChange?.();
+        void persistStructurePatch(overviewSection, {
+          showQuotaPaceMarker: draftShowQuotaPaceMarker,
+        });
+      },
+    });
     const overviewSection = CollapsibleSection({
       collapsible: false,
       icon: 'pulse',
@@ -2120,6 +2143,7 @@ export const SettingsStructureTab = defineComponent({
         draftOverviewMetricTextMode = DEFAULT_CLIENT_OVERVIEW_METRIC_TEXT_MODE;
         draftOverviewMetrics = [...DEFAULT_CLIENT_OVERVIEW_METRICS];
         draftQuotaDisplayMode = DEFAULT_CLIENT_QUOTA_DISPLAY_MODE;
+        draftShowQuotaPaceMarker = false;
         syncOverviewSectionMeta();
         if (draftHoverSyncOverview) {
           syncHoverSectionMeta();
@@ -2141,6 +2165,7 @@ export const SettingsStructureTab = defineComponent({
             ),
             overviewMetrics: [...DEFAULT_CLIENT_OVERVIEW_METRICS],
             quotaDisplayMode: DEFAULT_CLIENT_QUOTA_DISPLAY_MODE,
+            showQuotaPaceMarker: false,
           },
           'settings.resetDone'
         );
@@ -2160,6 +2185,10 @@ export const SettingsStructureTab = defineComponent({
           h('div', { className: 'settings-inline-row' }, [
             quotaDisplayModeLabelEl,
             quotaDisplayModeToggle.el,
+          ]),
+          h('div', { className: 'settings-inline-row' }, [
+            quotaPaceMarkerLabelEl,
+            quotaPaceMarkerToggle.el,
           ]),
           overviewMetricsHintEl,
         ]),
@@ -2202,6 +2231,9 @@ export const SettingsStructureTab = defineComponent({
         options: getQuotaDisplayModeOptions(),
         ariaLabel: t('settings.str.quotaDisplayModeLabel'),
       });
+      quotaPaceMarkerToggle.setProps({
+        modelValue: draftShowQuotaPaceMarker ? 'show' : 'hide',
+      });
       const metricsModuleActive = draftOverviewModules.includes('metrics');
       patchAttr(overviewMetricsHintEl, 'hidden', metricsModuleActive);
       syncOverviewOverflowStrip();
@@ -2225,7 +2257,8 @@ export const SettingsStructureTab = defineComponent({
         isSameSizeMap(draftOverviewMetricSizes, DEFAULT_CLIENT_OVERVIEW_METRIC_SIZES) &&
         draftOverviewMetricTextMode === DEFAULT_CLIENT_OVERVIEW_METRIC_TEXT_MODE &&
         isSameList(draftOverviewMetrics, DEFAULT_CLIENT_OVERVIEW_METRICS) &&
-        draftQuotaDisplayMode === DEFAULT_CLIENT_QUOTA_DISPLAY_MODE;
+        draftQuotaDisplayMode === DEFAULT_CLIENT_QUOTA_DISPLAY_MODE &&
+        draftShowQuotaPaceMarker === false;
       overviewSection.refs.setResetDisabled(isDefault);
       refreshOverviewPreview();
     }
@@ -2704,6 +2737,7 @@ export const SettingsStructureTab = defineComponent({
         settings.overviewMetricTextMode
       );
       draftQuotaDisplayMode = normalizeClientQuotaDisplayMode(settings.quotaDisplayMode);
+      draftShowQuotaPaceMarker = settings.showQuotaPaceMarker === true;
       draftShowStepTurnRail = settings.showStepTurnRail === true;
       draftShowStepAgentBadge = settings.showStepAgentBadge !== false;
       draftShowStepSpeedColor = settings.showStepSpeedColor === true;
@@ -2752,6 +2786,7 @@ export const SettingsStructureTab = defineComponent({
       patchText(overviewMetricTextModeLabelEl, t('settings.str.metricTextModeLabel'));
       patchText(overviewMetricsHintEl, t('settings.str.overviewMetricsInactiveHint'));
       patchText(quotaDisplayModeLabelEl, t('settings.str.quotaDisplayModeLabel'));
+      patchText(quotaPaceMarkerLabelEl, t('settings.str.quotaPaceMarkerToggle'));
 
       stepsSection.refs.setTitle(t('settings.str.stepsSection'));
       stepsSection.refs.setResetLabel(t('settings.resetBtn'));
@@ -2831,6 +2866,7 @@ export const SettingsStructureTab = defineComponent({
       overviewMetricRowsSwitch.destroy();
       overviewMetricTextModeSwitch.destroy();
       quotaDisplayModeToggle.destroy();
+      quotaPaceMarkerToggle.destroy();
       stepTurnRailToggle.destroy();
       stepAgentBadgeToggle.destroy();
       stepSpeedColorToggle.destroy();
@@ -2877,6 +2913,7 @@ export const SettingsStructureTab = defineComponent({
         overviewMetricRowsSwitch,
         overviewMetricTextModeSwitch,
         quotaDisplayModeToggle,
+        quotaPaceMarkerToggle,
         stepTurnRailToggle,
         stepAgentBadgeToggle,
         stepSpeedColorToggle,

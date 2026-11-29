@@ -2967,7 +2967,7 @@ test('P2 regressions: bundler regex-after-paren lexer, shared URI/prompt/atomic 
   assert.equal(latestQuery, '');
   assert.equal(sBox.clearBtnEl.hasAttribute('hidden'), true);
 
-  // 4. Declarative settingsBackup round-trips all 46 portable keys + coupled legacy flags
+  // 4. Declarative settingsBackup round-trips all 49 portable keys + coupled legacy flags
   const exported = buildExportableSettingsJson({
     language: 'en-US',
     displayCurrency: 'MYR',
@@ -2986,17 +2986,19 @@ test('P2 regressions: bundler regex-after-paren lexer, shared URI/prompt/atomic 
     overviewMetricSizes: { tps: 'tall' },
     overviewMetricTextMode: 'sub',
     quotaDisplayMode: 'remaining',
+    showQuotaPaceMarker: true,
     showStepFilterToolbar: true,
     showStepSafetyReview: true,
     experimentalQuotaReservation: true,
     accountQuotaRefreshMinutes: 180,
   });
   const parsedExport = JSON.parse(exported);
-  assert.equal(Object.keys(parsedExport.settings).length, 48);
+  assert.equal(Object.keys(parsedExport.settings).length, 49);
   assert.equal(parsedExport.settings.detectExternalQuotaUsage, false);
   assert.equal('enableSafetyMonitor' in parsedExport.settings, false);
   assert.equal(parsedExport.settings.displayCurrency, 'MYR');
   assert.equal(parsedExport.settings.quotaDisplayMode, 'remaining');
+  assert.equal(parsedExport.settings.showQuotaPaceMarker, true);
   assert.equal(parsedExport.settings.vsCodeMountMode, 'dual');
   assert.equal(parsedExport.settings.topbarMultiSessionMode, 'running_only');
   assert.equal(parsedExport.settings.showTopbarMultiSession, true);
@@ -3059,6 +3061,7 @@ test('P2 regressions: bundler regex-after-paren lexer, shared URI/prompt/atomic 
   });
   assert.equal(legacyBentoImport.patch.overviewMetricStyle, 'large');
   assert.equal(reimported.patch.quotaDisplayMode, 'remaining');
+  assert.equal(reimported.patch.showQuotaPaceMarker, true);
   assert.equal(reimported.patch.modernUi, false);
   assert.equal(reimported.patch.experimentalModernUi, false);
   assert.equal(reimported.patch.modelDisplayMode, 'upstream_compact');
